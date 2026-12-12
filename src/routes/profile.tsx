@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, UserRound } from 'lucide-react'
@@ -50,18 +50,23 @@ function ProfilePage() {
 
   const mainWallet = wallets.data?.find(wallet => wallet.primary)
 
-  useEffect(() => {
-    if (!profile.data) return
+  const [previousProfile, setPreviousProfile] = useState<typeof profile.data>(undefined)
+  if (previousProfile !== profile.data) {
+    setPreviousProfile(profile.data)
+    if (profile.data) {
     setName(profile.data.name)
     setUsername(profile.data.username ?? '')
     setEmail(profile.data.email)
     setEnsName(profile.data.ensName ?? '')
     setAvatar(profile.data.avatar)
-  }, [profile.data])
+    }
+  }
 
-  useEffect(() => {
+  const [previousWallet, setPreviousWallet] = useState<typeof mainWallet>(undefined)
+  if (previousWallet !== mainWallet) {
+    setPreviousWallet(mainWallet)
     if (mainWallet) setWalletLabel(mainWallet.label)
-  }, [mainWallet])
+  }
 
   const edit = useMutation({
     mutationFn: async () => {
