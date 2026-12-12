@@ -290,7 +290,7 @@ test("declined payment preserves cart and does not show success", async ({
 
   await page.getByRole("button", { name: "Confirmar compra" }).click();
 
-  const orderResponse = await orderResponsePromise;
+  await orderResponsePromise;
 
   await expect(page).toHaveURL(/\/order\/[^/]+$/, {
     timeout: 10000,
