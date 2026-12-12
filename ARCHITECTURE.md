@@ -81,3 +81,11 @@ O mock roda inteiramente no cliente, portanto não é seguro para uso real. Sem 
 O workflow `.github/workflows/ci.yml` valida lint, typecheck, build e Playwright no GitHub Actions. Sua aprovação depende da execução real dos jobs; a presença do arquivo não comprova sucesso.
 
 Os endpoints de carteiras e cotação rejeitam redes fora de `Ethereum`, `Polygon` e `Base`. Pedidos simulados usam identificadores UUID com prefixo `JG-`, mantendo o mecanismo de idempotência por chave. O armazenamento continua no navegador, sem garantias de segurança ou persistência de um backend real.
+
+### Limitações residuais de lint e validação
+
+O CI usa `npm ci` e auditorias de dependências bloqueantes a partir de severidade moderada, tanto para a árvore completa quanto para produção. O resultado de uma auditoria depende da data e da base de advisories; não constitui garantia de segurança.
+
+Na execução 48986886602, Quality e Chromium E2E passaram (34 testes, zero erros de lint e zero vulnerabilidades reportadas). Os 12 avisos restantes são de Fast Refresh: nove ocorrências em módulos de rotas TanStack Router (incluindo duas em nft.$id.tsx), duas em componentes UI que exportam variantes CVA e uma no módulo de autenticação que exporta o hook useAuth. São limitações de atualização de módulos em desenvolvimento, não falhas demonstradas do build de produção. As regras permanecem habilitadas. A separação futura de componentes, variantes e hooks pode melhorar o HMR; não se declara equivalência visual ou cobertura funcional completa apenas com os testes existentes.
+
+Os formulários de perfil e carteira sincronizam estado quando a referência dos dados consultados muda, sem efeitos síncronos de atualização de estado. Uma atualização remota durante uma edição pode substituir o rascunho local; preservar campos alterados durante refetch é uma melhoria futura. O controle de versões de eventos WebSocket é local ao ciclo de vida da conexão.
