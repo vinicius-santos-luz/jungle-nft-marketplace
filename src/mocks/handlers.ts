@@ -489,7 +489,12 @@ export const handlers = [
       Wallet,
       "label" | "address" | "network" | "primary"
     >;
-    if (!body.label?.trim() || !/^0x[a-f\d]{40}$/i.test(body.address ?? ""))
+    if (
+      typeof body.label !== "string" ||
+      !body.label.trim() ||
+      typeof body.address !== "string" ||
+      !/^0x[a-f\d]{40}$/i.test(body.address)
+    )
       return error(
         "Use um nome e endereço hexadecimal de 42 caracteres.",
         422,
@@ -525,7 +530,10 @@ export const handlers = [
     if (!wallet) return error("Carteira não encontrada.", 404, "NOT_FOUND");
     if (body.network !== undefined && !isNetwork(body.network))
       return error("Rede inválida.", 422, "VALIDATION");
-    if (body.label !== undefined && !body.label.trim())
+    if (
+      body.label !== undefined &&
+      (typeof body.label !== "string" || !body.label.trim())
+    )
       return error("Nome da carteira inválido.", 422, "VALIDATION");
     if (body.primary)
       wallets.forEach((item) => {
