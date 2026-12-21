@@ -6,7 +6,7 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   Outlet,
@@ -29,11 +29,10 @@ import { marketplaceApi } from "../lib/api";
 function useRealtime(userId: string | undefined) {
   const queryClient = useQueryClient();
   const [connected, setConnected] = useState(false);
-  const versions = useRef(new Map<string, number>());
   useEffect(() => {
     let disposed = false;
     let socket: Socket | undefined;
-    setConnected(false);
+    const versions = new Map<string, number>();
     const reconcile = () => {
       setConnected(true);
       queryClient.invalidateQueries({ queryKey: ["nfts"] });
@@ -53,8 +52,8 @@ function useRealtime(userId: string | undefined) {
         socket.on("disconnect", () => setConnected(false));
         socket.on("nft.updated", (event: { id: string; version: number }) => {
           const key = `nft:${event.id}`;
-          if (event.version <= (versions.current.get(key) ?? 0)) return;
-          versions.current.set(key, event.version);
+          if (event.version <= (versions.get(key) ?? 0)) return;
+          versions.set(key, event.version);
           queryClient.invalidateQueries({ queryKey: ["nfts"] });
           queryClient.invalidateQueries({ queryKey: ["nft", event.id] });
           queryClient.invalidateQueries({ queryKey: ["cart"] });
@@ -65,8 +64,8 @@ function useRealtime(userId: string | undefined) {
           (event: { id: string; userId: string; version: number }) => {
             if (event.userId !== userId) return;
             const key = `order:${event.id}`;
-            if (event.version <= (versions.current.get(key) ?? 0)) return;
-            versions.current.set(key, event.version);
+            if (event.version <= (versions.get(key) ?? 0)) return;
+            versions.set(key, event.version);
             queryClient.invalidateQueries({ queryKey: ["order", event.id] });
             queryClient.invalidateQueries({ queryKey: ["orders"] });
             queryClient.invalidateQueries({ queryKey: ["cart"] });
@@ -80,7 +79,7 @@ function useRealtime(userId: string | undefined) {
       disposed = true;
       socket?.removeAllListeners();
       socket?.disconnect();
-      versions.current.clear();
+      versions.clear();
     };
   }, [queryClient, userId]);
   return connected;

@@ -101,6 +101,7 @@ test("cart quantity and removal are persisted and validated", async ({
     0,
   );
   await page.getByRole("button", { name: "Comprar NFT" }).click();
+  await expect(page).toHaveURL(/\/checkout/);
   await page.goto("/cart");
   await expect(page.getByText("Emerald Ape #042").first()).toBeVisible();
   await page.getByRole("button", { name: "Aumentar Emerald Ape #042" }).click();
@@ -121,6 +122,7 @@ test("full purchase completes to receipt without real payment", async ({
   await page.goto("/nft/nft-1");
 
   await page.getByRole("button", { name: "Comprar NFT" }).click();
+  await expect(page).toHaveURL(/\/checkout/);
 
   await page.goto("/login");
 
@@ -180,6 +182,8 @@ test("NFT gallery and buy action lead to checkout without losing the cart", asyn
 test("invalid coupon gives error, then user can recover", async ({ page }) => {
   await page.goto("/nft/nft-1");
   await page.getByRole("button", { name: "Comprar NFT" }).click();
+  // Buying navigates only after the asynchronous add-to-cart mutation succeeds.
+  await expect(page).toHaveURL(/\/checkout/);
   await page.goto("/cart");
   const orderTotal = page.locator("aside dl > div").last().locator("dd");
   await expect(orderTotal).toHaveText(/^\d+(?:\.\d{1,6})? ETH$/);
@@ -286,7 +290,7 @@ test("declined payment preserves cart and does not show success", async ({
 
   await page.getByRole("button", { name: "Confirmar compra" }).click();
 
-  const orderResponse = await orderResponsePromise;
+  await orderResponsePromise;
 
   await expect(page).toHaveURL(/\/order\/[^/]+$/, {
     timeout: 10000,
@@ -346,19 +350,17 @@ test("live price update invalidates quote and requires fresh review", async ({
 }) => {
   await page.goto("/nft/nft-1");
   await page.getByRole("button", { name: "Comprar NFT" }).click();
-  await page.goto("/login");
+  await expect(page).toHaveURL(/\/login/);
   await loginAsDemo(page);
+  await expect(page).toHaveURL(/\/checkout/);
 
-  await expect(page).toHaveURL(/\/(profile|checkout)/);
-
-  await page.goto("/checkout");
-
+  // The quote is only requested after the authenticated cart has loaded.
+  // Assert the prerequisite explicitly so a missing cart cannot be mistaken
+  // for a slow quote or a price-update failure.
+  await expect(page.getByText("Emerald Ape #042").first()).toBeVisible();
   await fillCollectorDetails(page);
-  await expect(
-    page.getByRole("button", { name: "Confirmar compra" }),
-  ).toBeEnabled();
-
-  const price = page.locator("aside").getByText(/ETH/).last();
+  const price = page.locator("aside dl dd").last();
+  await expect(price).toHaveText(/^\d+(?:\.\d+)? ETH$/, { timeout: 10000 });
   const before = await price.textContent();
   const updateStatus = await page.evaluate(async () => {
     const response = await fetch("/api/scenarios/nft-update", {

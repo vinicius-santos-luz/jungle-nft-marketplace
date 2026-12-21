@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CollectorSidebar } from '../components/CollectorSidebar'
@@ -56,8 +56,10 @@ function WalletsPage() {
     wallets.find(wallet => wallet.id === selectedWalletId) ??
     mainWallet
 
-  useEffect(() => {
-    if (!profileQuery.data) return
+  const [previousProfile, setPreviousProfile] = useState<typeof profileQuery.data>(undefined)
+  if (previousProfile !== profileQuery.data) {
+    setPreviousProfile(profileQuery.data)
+    if (profileQuery.data) {
     const profile = profileQuery.data
     setDisplayName(profile.name)
     setProfileName(profile.profileName ?? '')
@@ -65,15 +67,18 @@ function WalletsPage() {
     setReferralCode(profile.referralCode ?? '')
     setEmail(profile.email)
     setEnsName(profile.ensName ?? '')
-  }, [profileQuery.data])
+    }
+  }
 
-  useEffect(() => {
-    if (isAdding) return
-    if (!selectedWallet) return
+  const [previousWallet, setPreviousWallet] = useState<readonly [typeof selectedWallet, typeof isAdding]>([undefined, false])
+  if (previousWallet[0] !== selectedWallet || previousWallet[1] !== isAdding) {
+    setPreviousWallet([selectedWallet, isAdding] as const)
+    if (!isAdding && selectedWallet) {
     setWalletLabel(selectedWallet.label)
     setNetwork(selectedWallet.network)
     setAddress(selectedWallet.address)
-  }, [selectedWallet, isAdding])
+    }
+  }
 
   function startAdding() {
     setIsAdding(true)
