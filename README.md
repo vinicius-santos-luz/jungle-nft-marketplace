@@ -49,7 +49,7 @@ Para contratos REST, cache, sessão, fluxo de pedidos e decisões de implementa�
 
 ## Qualidade, testes e desempenho
 
-A documentação do projeto registra, em **04/11/2026**, **28 testes end-to-end aprovados localmente** com Playwright em Chromium desktop e mobile. Também registra build TypeScript/Vite aprovado e lint sem erros, com avisos não bloqueantes. **Essas verificações não foram reexecutadas para esta revisão do README.**
+A suíte Playwright passou de 28 testes aprovados localmente em novembro para **34 testes end-to-end aprovados no GitHub Actions em 21/12/2026**, cobrindo os perfis desktop e mobile em Chromium. Na mesma execução, lint, typecheck e build passaram, e as duas auditorias npm não reportaram vulnerabilidades. [Resultado do CI](https://github.com/vinicius-santos-luz/jungle-nft-marketplace/actions/runs/50869621034).
 
 A [auditoria Lighthouse](./PERFORMANCE_AUDIT.md), datada de **05/11/2026**, relata **12 medições laboratoriais**: três por combinação de página (Home ou detalhe NFT) e perfil (desktop ou mobile). Os valores abaixo são **medianas documentadas**, não dados de usuários reais.
 
