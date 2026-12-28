@@ -1,5 +1,7 @@
 # KURIO — NFT Marketplace
 
+[![CI](https://github.com/vinicius-santos-luz/jungle-nft-marketplace/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/vinicius-santos-luz/jungle-nft-marketplace/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+
 Aplicação web de estudo desenvolvida com **React, TypeScript e Vite**, a partir do [desafio público de frontend da Jungle Gaming](https://github.com/junglegaming/frontend-challenge). O projeto reproduz uma experiência de marketplace de NFTs com catálogo, conta fictícia, favoritos, carrinho e checkout simulado, além de cenários de rede e atualizações em tempo real.
 
 > **Escopo:** demonstração técnica com APIs e dados simulados no navegador. **Não há blockchain, backend de produção, carteiras com fundos ou pagamentos reais.**
